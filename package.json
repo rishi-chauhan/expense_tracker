@@ -1,4 +1,8 @@
 {
+  "description": "Self-hosted expense tracker and analyzer for Indian credit card CSV statements.",
+  "keywords": ["expense-tracker", "personal-finance", "credit-card", "self-hosted", "raspberry-pi", "india"],
+  "homepage": "https://rishi-chauhan.github.io/expense_tracker/",
+  "repository": "github:rishi-chauhan/expense_tracker",
   "name": "paisa-kidhar-gaya",
   "private": true,
   "version": "0.0.0",

@@ -1,8 +1,8 @@
-# Paisa Kidhar Gaya?!
+# Paisa Kidhar Gaya?! (expense_tracker)
 
 **पैसा किधर गया?!** — *"Where did the money go?!"*
 
-A personal expense analyzer for Indian credit card statements. Upload CSVs, get dashboards and charts — no cloud, no signup, everything stays on your machine.
+**expense_tracker** is a free, open-source, self-hosted expense tracker and analyzer for Indian credit card statements (HDFC, ICICI, SBI, Axis, Kotak and more). Upload CSVs, get dashboards and charts — no cloud, no signup, everything stays on your machine.
 
 ## Screenshots
 
