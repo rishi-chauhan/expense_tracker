@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>expense_tracker: self-hosted credit card expense tracker for India</title>
-<meta name="description" content="Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.">
+<meta name="description" content="Upload your credit card statement and see where the money went. Paisa Kidhar Gaya (expense_tracker) is a free, self-hosted expense tracker for India. No bank login, no cloud.">
 <link rel="canonical" href="https://rishi-chauhan.github.io/expense_tracker/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="expense_tracker: self-hosted credit card expense tracker for India">
-<meta property="og:description" content="Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.">
+<meta property="og:description" content="Upload your credit card statement and see where the money went. Paisa Kidhar Gaya (expense_tracker) is a free, self-hosted expense tracker for India. No bank login, no cloud.">
 <meta property="og:url" content="https://rishi-chauhan.github.io/expense_tracker/">
 <meta property="og:image" content="https://rishi-chauhan.github.io/expense_tracker/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#4f46e5">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Paisa Kidhar Gaya?!", "alternateName": "expense_tracker", "description": "Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.", "url": "https://rishi-chauhan.github.io/expense_tracker/", "codeRepository": "https://github.com/rishi-chauhan/expense_tracker", "applicationCategory": "FinanceApplication", "operatingSystem": "Linux, macOS, Windows", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Paisa Kidhar Gaya?!", "alternateName": "expense_tracker", "description": "Upload your credit card statement and see where the money went. Paisa Kidhar Gaya (expense_tracker) is a free, self-hosted expense tracker for India. No bank login, no cloud.", "url": "https://rishi-chauhan.github.io/expense_tracker/", "codeRepository": "https://github.com/rishi-chauhan/expense_tracker", "applicationCategory": "FinanceApplication", "operatingSystem": "Linux, macOS, Windows", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/anek-hi.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -70,7 +70,7 @@ h1 .en{font-size:clamp(25px,3.5vw,44px);font-weight:600;margin-top:4px}
 .shots{position:relative;padding-right:12%;margin-top:clamp(32px,4vw,56px)}
 .shots img{border-radius:14px;border:1px solid var(--line)}
 .shots .phone{position:absolute;right:0;bottom:-7%;width:21%;border-radius:22px;border:6px solid #2d2f38;background:#2d2f38}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 64px;align-items:end}
 .two p{color:var(--soft);font-size:18px;max-width:52ch}
 
 .ask{background:#ededf0;color:var(--ink)}
@@ -97,17 +97,19 @@ h1 .en{font-size:clamp(25px,3.5vw,44px);font-weight:600;margin-top:4px}
 .run .in>p{margin-top:24px;font-weight:500}
 footer{padding:36px max(5vw,20px);color:var(--soft)}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}footer span{margin-right:auto;padding:8px 0}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;margin:40px 0 0}.faq dt{font-weight:700;font-size:20px;line-height:1.3}.faq dd{margin:6px 0 0;color:#3d414b;max-width:56ch}
+@media(max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.top,.two,.ask .in,.ways,.facts{grid-template-columns:minmax(0,1fr)}.shots{padding-right:0;padding-bottom:56px}.shots .phone{width:30%;right:0;bottom:-20px}nav .opt{display:none}.cta{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header class="hero band"><div class="in">
-<nav aria-label="Main"><a class="logo" href="#top"><b>₹</b>expense_tracker</a><a class="opt" href="#inside">Inside</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/expense_tracker">GitHub</a></nav>
+<nav aria-label="Main"><a class="logo" href="#top"><b>₹</b>expense_tracker</a><a class="opt" href="#inside">What you see</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/expense_tracker">GitHub</a></nav>
 <div class="top" id="top">
-<h1><span class="hi" lang="hi">पैसा किधर गया?!</span><span class="en">Paisa Kidhar Gaya?! Where did the money go?</span></h1>
-<p>expense_tracker is a free, self-hosted expense tracker for Indian credit card statements. Drop in a CSV and see where it all went. Nothing leaves your machine.</p>
-<div class="cta"><a class="btn" href="#install">Install it</a><a class="btn line" href="https://github.com/rishi-chauhan/expense_tracker">View the code</a></div>
+<h1><span class="hi" lang="hi">पैसा किधर गया?!</span><span class="en">Paisa Kidhar Gaya?! Find out in one upload.</span></h1>
+<p>Your credit card bill tells you how much. This tells you where. Upload the statement and see what went to food, shopping, cabs and everything else. It's free, and it runs on your own computer.</p>
+<div class="cta"><a class="btn" href="#install">Set it up free</a><a class="btn line" href="https://github.com/rishi-chauhan/expense_tracker">View the code</a></div>
 </div>
 <div class="flow" id="flow">
 <svg aria-hidden="true"></svg>
@@ -120,15 +122,15 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}foote
 <button type="button" aria-expanded="false" style="--c:#60a5fa" data-v="8060">Transport <span class="num">₹8,060</span><ul><li>Indian Oil <span class="num">₹4,300</span></li><li>Uber <span class="num">₹2,480</span></li><li>Ola <span class="num">₹1,280</span></li></ul></button>
 <button type="button" aria-expanded="false" style="--c:#fbbf24" data-v="6760">Utilities <span class="num">₹6,760</span><ul><li>Electricity <span class="num">₹3,180</span></li><li>Broadband <span class="num">₹2,581</span></li><li>Airtel <span class="num">₹999</span></li></ul></button>
 </div></div>
-<p class="note">Sample data. Tap a category to see who got paid. The Hide amounts button works in the app too, with Shift+H.</p>
+<p class="note">This is a sample month. Tap a category to see who got paid. Someone looking over your shoulder? Hide the amounts. The app has the same switch.</p>
 </div></header>
 <main>
 <section class="band" id="inside"><div class="in">
-<div class="two"><h2>The answer first, the charts after</h2><p>Open it and you see how much went out, what took the biggest bite, and whether you did better than last month. Trends, budgets, top merchants and every transaction are one tap further.</p></div>
+<div class="two"><h2>₹649 here, ₹900 there.<br>Then the bill comes.</h2><p>No single swipe feels like much. The first screen adds them up: the total, what ate most of it, and whether you spent more or less than last time. Then set a monthly budget for a category, look up any payment, or see which ones keep repeating once you have three months of statements.</p></div>
 <div class="shots"><img src="screenshots/overview-dark.png" width="1440" height="900" alt="Overview page: total spent, a category strip, comparison with the previous period and weekly spending bars"><img class="phone" src="screenshots/mobile-dark.png" alt="The same overview on a phone"></div>
 </div></section>
 <section class="ask band"><div class="in">
-<div><h2>Ask it in plain English</h2><p>Connect a local Ollama model and ask about your own spending. It writes the query, runs it on a read-only connection and tells you the answer. The model runs on your hardware, so your statement never visits anyone's cloud.</p></div>
+<div><h2>Or just ask</h2><p>Type the question the way you'd say it. A small AI model on your own computer looks through your transactions and answers. It can read your data but never change it. Small models get things wrong, so you can open the query behind each answer. It's optional, and needs Ollama installed.</p></div>
 <div class="chat"><p class="q">How much did I spend on groceries last month?</p>
 <pre tabindex="0">SELECT SUM(t.amount)
 FROM transactions t
@@ -137,22 +139,24 @@ WHERE c.name = 'Groceries' AND …</pre>
 <p class="a"><b>₹21,940</b>on groceries last month</p></div>
 </div></section>
 <section class="band"><div class="in">
-<h2>Reads statements from 15 Indian banks</h2>
-<ul class="banks"><li>HDFC</li><li>ICICI</li><li>SBI</li><li>Axis</li><li>Kotak</li><li>Citi</li><li>Amex</li><li>RBL</li><li>Yes Bank</li><li>IDFC First</li><li>IndusInd</li><li>BOB</li><li>AU</li><li>Federal</li><li>HSBC</li></ul>
-<div class="facts"><div><h3>No sorting files by hand</h3><p>It detects the bank, card and CSV layout, and skips transactions it has already seen.</p></div><div><h3>At home on your phone</h3><p>Installable as an app, with a bottom tab bar and an optional password.</p></div><div><h3>Runs on a Raspberry Pi</h3><p>One script sets up HTTPS, private access through Tailscale and nightly backups.</p></div></div>
+<h2>Check your statement file first</h2>
+<p style="margin-top:18px;max-width:62ch;color:#b4b7c2">It reads one CSV layout: columns separated by <code>~</code> or <code>~|~</code>, with these names in the header row. An ordinary comma-separated CSV won't work yet.</p>
+<ul class="banks"><li>DATE</li><li>Description</li><li>AMT</li><li>Debit /Credit</li></ul>
+<div class="facts"><div><h3>Swiggy goes under Dining by itself</h3><p>Common merchants are sorted for you. Add a rule once for the ones it doesn't know.</p></div><div><h3>Upload the same file twice, no harm done</h3><p>Payments it has already seen are skipped. The catch: two identical payments on the same day count as one.</p></div><div><h3>More than one card? Good</h3><p>See them all together or one at a time. If it can't tell which bank a file is from, it asks.</p></div></div>
 </div></section>
+<section class="ask band"><div style="display:block" class="in"><h2>Before you hand over your statement</h2><dl class="faq"><div><dt>Does it need my bank login?</dt><dd>No. No bank login and no SMS access. You download the CSV from your bank and upload it yourself.</dd></div><div><dt>Where does my data go?</dt><dd>Into one database file on your own computer. There is no account to create and no server of ours to send it to.</dd></div><div><dt>Does it keep my card number?</dt><dd>Only the last four digits, so you can tell your cards apart. Your name, address and credit limit aren't saved.</dd></div><div><dt>Will it read a PDF statement?</dt><dd>No, and not every CSV either. Open your file in a text editor and compare it with the <a href="https://github.com/rishi-chauhan/expense_tracker#csv-format">supported format</a> before you set this up.</dd></div><div><dt>Do I need to be a developer?</dt><dd>You need to paste a few commands into a terminal once. After that it's a normal web page.</dd></div><div><dt>What does it cost?</dt><dd>Nothing. It's open source under the MIT licence, so you can also read exactly what it does.</dd></div></dl></div></section>
 <section class="run band" id="install"><div class="in">
 <h2>Find out where yours went</h2>
 <div class="ways">
-<div class="way"><h3>On your laptop</h3><p>Needs Bun. Opens at localhost:5173.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
+<div class="way"><h3>On your laptop</h3><p>The quickest way to try it. Install <a href="https://bun.sh">Bun</a> first, then open localhost:5173.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
 cd expense_tracker
 bun install
 bun run dev</pre><button class="btn" type="button" data-copy>Copy</button></div>
-<div class="way"><h3>On a Raspberry Pi</h3><p>Always on, reachable from your own devices. A Pi 4 with 2 GB is plenty.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
+<div class="way"><h3>On a Raspberry Pi</h3><p>Check it from your phone, anywhere, through Tailscale. One script sets up secure access and nightly backups. Use a Pi 4 with 2 GB or more.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
 cd expense_tracker
 sudo ./deploy/setup.sh</pre><button class="btn" type="button" data-copy>Copy</button></div>
 </div>
-<p>No statement handy? <a href="https://github.com/rishi-chauhan/expense_tracker#option-a--local-development">Generate a year of demo data</a> and try it with that.</p>
+<p>Not ready to use your real statement? <a href="https://github.com/rishi-chauhan/expense_tracker#option-a--local-development">Generate a year of fake ones</a> and look around first.</p>
 </div></section>
 </main>
 <footer><div class="in"><span>MIT licensed. By <a href="https://github.com/rishi-chauhan">Rishi Chauhan</a></span><a href="https://rishi-chauhan.github.io/bas-kar-bhai/">Bas Kar Bhai</a><a href="https://rishi-chauhan.github.io/imghist/">imghist</a></div></footer>
