@@ -10,22 +10,173 @@
 <meta property="og:title" content="expense_tracker: self-hosted credit card expense tracker for India">
 <meta property="og:description" content="Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.">
 <meta property="og:url" content="https://rishi-chauhan.github.io/expense_tracker/">
-<meta property="og:image" content="https://rishi-chauhan.github.io/expense_tracker/screenshots/overview-dark.png">
+<meta property="og:image" content="https://rishi-chauhan.github.io/expense_tracker/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4f46e5">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Paisa Kidhar Gaya?!", "alternateName": "expense_tracker", "description": "Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.", "url": "https://rishi-chauhan.github.io/expense_tracker/", "codeRepository": "https://github.com/rishi-chauhan/expense_tracker", "applicationCategory": "FinanceApplication", "operatingSystem": "Linux, macOS, Windows", "author": {"@type": "Person", "name": "Rishi Chauhan", "url": "https://github.com/rishi-chauhan"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:2rem 1rem;color-scheme:light dark}img{max-width:100%;height:auto}</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek-hi.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-rupee.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+20B9}
+@font-face{font-family:Anek;src:url(fonts/anek.woff2) format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:Anek;src:url(fonts/anek-hi.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F}
+:root{color-scheme:dark;--indigo:#4f46e5;--ink:#0b0c0f;--panel:#131418;--line:#25272e;--soft:#a2a6b0;--lilac:#c9caff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:#ededf0;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Anek,Inter,sans-serif;font-weight:800;line-height:1;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,56px)}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) max(5vw,20px)}
+.in{max-width:1200px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:#fff;color:var(--ink);font:600 16px/1 Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff80}
+.btn:hover{background:var(--lilac)}.btn.line:hover{background:#ffffff1f}
+
+.hero{background:var(--indigo);color:#fff;padding-top:20px;padding-bottom:clamp(40px,5vw,72px)}
+nav{display:flex;align-items:center;gap:24px;font-weight:600;min-height:48px}
+nav a{text-decoration:none;padding:12px 0}nav a:hover{text-decoration:underline}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+nav .logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#fff;color:var(--indigo);font-size:19px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin:clamp(24px,4vw,52px) 0 clamp(28px,3.4vw,44px)}
+h1{grid-column:1/-1}h1 span{display:block}
+h1 .hi{font-size:clamp(52px,9.4vw,124px);line-height:1.02}
+h1 .en{font-size:clamp(25px,3.5vw,44px);font-weight:600;margin-top:4px}
+.top p{font-size:18px;max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+
+.flow{display:grid;grid-template-columns:clamp(104px,20vw,250px) minmax(40px,1fr) minmax(0,clamp(196px,36vw,440px));position:relative}
+.src{background:var(--ink);border-radius:16px 0 0 16px;padding:clamp(14px,2vw,26px);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.src strong{display:block;font-size:clamp(17px,3vw,38px);line-height:1.1;letter-spacing:-.03em}
+.src small{color:var(--soft);font-size:clamp(13px,1.2vw,15px);display:block;margin-top:4px;line-height:1.4}
+.src button{align-self:start;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid #3a3d47;background:none;color:#fff;font:500 14px/1.25 Inter,sans-serif;cursor:pointer;text-align:left}
+.src button:hover{background:#25272e}
+.flow svg{width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none}
+.cats{grid-column:3;display:flex;flex-direction:column;gap:7px;position:relative}
+.cats button{width:100%;flex:auto;min-height:48px;padding:7px 14px;border:0;border-radius:0 12px 12px 0;background:var(--c);color:var(--ink);font:600 clamp(14px,1.5vw,17px)/1.25 Inter,sans-serif;display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:space-between;gap:0 10px;cursor:pointer;text-align:left}
+.cats ul{flex-basis:100%;list-style:none;margin:6px 0 2px;padding:6px 0 0;border-top:1.5px solid #0b0c0f55;font-weight:500;font-size:14px;display:none}
+.cats [aria-expanded=true] ul{display:block}
+.cats li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hide .num{color:transparent;background:currentColor;background:repeating-linear-gradient(90deg,var(--dot,#0b0c0f) 0 6px,transparent 6px 11px) left 55%/100% 6px no-repeat;user-select:none}
+.hide .src .num{--dot:#ededf0}
+.note{font-size:14px;margin-top:16px;color:#e4e4ff}
+
+.shots{position:relative;padding-right:12%;margin-top:clamp(32px,4vw,56px)}
+.shots img{border-radius:14px;border:1px solid var(--line)}
+.shots .phone{position:absolute;right:0;bottom:-7%;width:21%;border-radius:22px;border:6px solid #2d2f38;background:#2d2f38}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end}
+.two p{color:var(--soft);font-size:18px;max-width:52ch}
+
+.ask{background:#ededf0;color:var(--ink)}
+.ask .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 72px;align-items:center}
+.ask h2+p{font-size:18px;margin-top:18px;max-width:48ch;color:#3d414b}
+.chat{display:grid;gap:12px}
+.chat>*{border-radius:18px;padding:16px 20px;margin:0}
+.q{background:var(--indigo);color:#fff;justify-self:end;border-bottom-right-radius:4px!important;font-weight:500;font-size:18px}
+.chat pre{background:var(--ink);color:#c9caff;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+.a{background:#fff;justify-self:start;border-bottom-left-radius:4px!important;font-size:18px}
+.a b{font-size:30px;display:block;letter-spacing:-.02em;line-height:1.2}
+
+.banks{list-style:none;padding:0;margin:36px 0 0;display:flex;flex-wrap:wrap;gap:4px 28px;font:700 clamp(26px,4.4vw,54px)/1.12 Anek,Inter,sans-serif}
+.banks li:nth-child(6n+1){color:#a78bfa}.banks li:nth-child(6n+2){color:#34d399}.banks li:nth-child(6n+3){color:#fb923c}.banks li:nth-child(6n+4){color:#60a5fa}.banks li:nth-child(6n+5){color:#fbbf24}.banks li:nth-child(6n){color:#ededf0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:clamp(48px,6vw,80px);padding-top:32px;border-top:1px solid var(--line)}
+.facts h3{font-size:19px;line-height:1.3}.facts p{color:var(--soft);margin-top:6px}
+
+.run{background:#fbbf24;color:var(--ink)}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.way{background:var(--ink);color:#ededf0;border-radius:18px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:10px}
+.way h3{font-size:22px;line-height:1.25}.way p{color:var(--soft)}
+.way pre{margin:8px 0 0;overflow-x:auto;font:14.5px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff;flex:1}
+.way .btn{align-self:start;min-height:44px;background:#25272e;color:#fff}.way .btn:hover{background:#3a3d47}
+.run .in>p{margin-top:24px;font-weight:500}
+footer{padding:36px max(5vw,20px);color:var(--soft)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px}footer a{padding:8px 0}footer span{margin-right:auto;padding:8px 0}
+@media(max-width:800px){.top,.two,.ask .in,.ways,.facts{grid-template-columns:minmax(0,1fr)}.shots{padding-right:0;padding-bottom:56px}.shots .phone{width:30%;right:0;bottom:-20px}nav .opt{display:none}.cta{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<h1>Paisa Kidhar Gaya?! (expense_tracker)</h1>
-<p>Paisa Kidhar Gaya is a free, self-hosted expense tracker that analyses Indian credit card CSV statements (HDFC, ICICI, SBI, Axis, Kotak and more) on your own machine.</p>
-<p><a href="https://github.com/rishi-chauhan/expense_tracker">expense_tracker source code and install guide on GitHub</a></p>
-<img src="screenshots/overview-dark.png" alt="Expense overview showing total spend, category strip and weekly bars">
-<h2>Features</h2>
-<ul>
-<li>Upload CSV statements and get spending charts, categories, budgets and top merchants</li>
-<li>Runs on a laptop or Raspberry Pi; data never leaves your devices</li>
-<li>Optional local AI assistant through Ollama</li>
-</ul>
-<p>Free and open source (MIT). By <a href="https://github.com/rishi-chauhan">Rishi Chauhan</a>.</p>
+<header class="hero band"><div class="in">
+<nav aria-label="Main"><a class="logo" href="#top"><b>₹</b>expense_tracker</a><a class="opt" href="#inside">Inside</a><a class="opt" href="#install">Install</a><a href="https://github.com/rishi-chauhan/expense_tracker">GitHub</a></nav>
+<div class="top" id="top">
+<h1><span class="hi" lang="hi">पैसा किधर गया?!</span><span class="en">Paisa Kidhar Gaya?! Where did the money go?</span></h1>
+<p>expense_tracker is a free, self-hosted expense tracker for Indian credit card statements. Drop in a CSV and see where it all went. Nothing leaves your machine.</p>
+<div class="cta"><a class="btn" href="#install">Install it</a><a class="btn line" href="https://github.com/rishi-chauhan/expense_tracker">View the code</a></div>
+</div>
+<div class="flow" id="flow">
+<svg aria-hidden="true"></svg>
+<div class="src"><div><strong class="num">₹1,26,392</strong><small>went out in one month</small></div><button id="hide" type="button" aria-pressed="false">Hide amounts</button></div>
+<div class="cats" id="cats">
+<button type="button" aria-expanded="true" style="--c:#a78bfa" data-v="48180">Shopping <span class="num">₹48,180</span><ul><li>Amazon <span class="num">₹21,960</span></li><li>Flipkart <span class="num">₹18,420</span></li><li>Decathlon <span class="num">₹7,800</span></li></ul></button>
+<button type="button" aria-expanded="false" style="--c:#a9adbb" data-v="24652">Uncategorised <span class="num">₹24,652</span><ul><li>MakeMyTrip <span class="num">₹17,640</span></li><li>Unknown merchant <span class="num">₹5,512</span></li><li>Cult Fit <span class="num">₹1,500</span></li></ul></button>
+<button type="button" aria-expanded="false" style="--c:#34d399" data-v="21940">Groceries <span class="num">₹21,940</span><ul><li>BigBasket <span class="num">₹13,120</span></li><li>Blinkit <span class="num">₹8,820</span></li></ul></button>
+<button type="button" aria-expanded="false" style="--c:#fb923c" data-v="16800">Dining <span class="num">₹16,800</span><ul><li>Zomato <span class="num">₹7,610</span></li><li>Swiggy <span class="num">₹7,450</span></li><li>Starbucks <span class="num">₹1,740</span></li></ul></button>
+<button type="button" aria-expanded="false" style="--c:#60a5fa" data-v="8060">Transport <span class="num">₹8,060</span><ul><li>Indian Oil <span class="num">₹4,300</span></li><li>Uber <span class="num">₹2,480</span></li><li>Ola <span class="num">₹1,280</span></li></ul></button>
+<button type="button" aria-expanded="false" style="--c:#fbbf24" data-v="6760">Utilities <span class="num">₹6,760</span><ul><li>Electricity <span class="num">₹3,180</span></li><li>Broadband <span class="num">₹2,581</span></li><li>Airtel <span class="num">₹999</span></li></ul></button>
+</div></div>
+<p class="note">Sample data. Tap a category to see who got paid. The Hide amounts button works in the app too, with Shift+H.</p>
+</div></header>
+<main>
+<section class="band" id="inside"><div class="in">
+<div class="two"><h2>The answer first, the charts after</h2><p>Open it and you see how much went out, what took the biggest bite, and whether you did better than last month. Trends, budgets, top merchants and every transaction are one tap further.</p></div>
+<div class="shots"><img src="screenshots/overview-dark.png" width="1440" height="900" alt="Overview page: total spent, a category strip, comparison with the previous period and weekly spending bars"><img class="phone" src="screenshots/mobile-dark.png" alt="The same overview on a phone"></div>
+</div></section>
+<section class="ask band"><div class="in">
+<div><h2>Ask it in plain English</h2><p>Connect a local Ollama model and ask about your own spending. It writes the query, runs it on a read-only connection and tells you the answer. The model runs on your hardware, so your statement never visits anyone's cloud.</p></div>
+<div class="chat"><p class="q">How much did I spend on groceries last month?</p>
+<pre tabindex="0">SELECT SUM(t.amount)
+FROM transactions t
+JOIN categories c ON c.id = t.category_id
+WHERE c.name = 'Groceries' AND …</pre>
+<p class="a"><b>₹21,940</b>on groceries last month</p></div>
+</div></section>
+<section class="band"><div class="in">
+<h2>Reads statements from 15 Indian banks</h2>
+<ul class="banks"><li>HDFC</li><li>ICICI</li><li>SBI</li><li>Axis</li><li>Kotak</li><li>Citi</li><li>Amex</li><li>RBL</li><li>Yes Bank</li><li>IDFC First</li><li>IndusInd</li><li>BOB</li><li>AU</li><li>Federal</li><li>HSBC</li></ul>
+<div class="facts"><div><h3>No sorting files by hand</h3><p>It detects the bank, card and CSV layout, and skips transactions it has already seen.</p></div><div><h3>At home on your phone</h3><p>Installable as an app, with a bottom tab bar and an optional password.</p></div><div><h3>Runs on a Raspberry Pi</h3><p>One script sets up HTTPS, private access through Tailscale and nightly backups.</p></div></div>
+</div></section>
+<section class="run band" id="install"><div class="in">
+<h2>Find out where yours went</h2>
+<div class="ways">
+<div class="way"><h3>On your laptop</h3><p>Needs Bun. Opens at localhost:5173.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
+cd expense_tracker
+bun install
+bun run dev</pre><button class="btn" type="button" data-copy>Copy</button></div>
+<div class="way"><h3>On a Raspberry Pi</h3><p>Always on, reachable from your own devices. A Pi 4 with 2 GB is plenty.</p><pre tabindex="0">git clone https://github.com/rishi-chauhan/expense_tracker.git
+cd expense_tracker
+sudo ./deploy/setup.sh</pre><button class="btn" type="button" data-copy>Copy</button></div>
+</div>
+<p>No statement handy? <a href="https://github.com/rishi-chauhan/expense_tracker#option-a--local-development">Generate a year of demo data</a> and try it with that.</p>
+</div></section>
+</main>
+<footer><div class="in"><span>MIT licensed. By <a href="https://github.com/rishi-chauhan">Rishi Chauhan</a></span><a href="https://rishi-chauhan.github.io/bas-kar-bhai/">Bas Kar Bhai</a><a href="https://rishi-chauhan.github.io/imghist/">imghist</a></div></footer>
+<script>{
+const flow=document.getElementById('flow'),svg=flow.querySelector('svg'),src=flow.querySelector('.src'),btns=[...document.querySelectorAll('#cats button')]
+const total=btns.reduce((s,b)=>s+ +b.dataset.v,0)
+for(const b of btns)b.style.flexGrow=b.dataset.v/1000
+const draw=()=>{
+  const f=flow.getBoundingClientRect(),s=src.getBoundingClientRect(),x0=s.right-f.left-1
+  let y=s.top-f.top,out=''
+  for(const b of btns){
+    const r=b.getBoundingClientRect(),h=s.height*b.dataset.v/total,x1=r.left-f.left+1,m=(x0+x1)/2,a=r.top-f.top,z=r.bottom-f.top
+    out+=`<path fill="${b.style.getPropertyValue('--c')}" d="M${x0} ${y}C${m} ${y} ${m} ${a} ${x1} ${a}V${z}C${m} ${z} ${m} ${y+h} ${x0} ${y+h}Z"/>`
+    y+=h
+  }
+  svg.innerHTML=out
+}
+for(const b of btns)b.onclick=()=>{const open=b.ariaExpanded==='true';for(const o of btns)o.setAttribute('aria-expanded',o===b&&!open);draw()}
+const ro=new ResizeObserver(draw);ro.observe(flow);draw()
+const hb=document.getElementById('hide')
+const hide=()=>{const on=flow.classList.toggle('hide');hb.setAttribute('aria-pressed',on);hb.textContent=on?'Show amounts':'Hide amounts'}
+hb.onclick=hide
+addEventListener('keydown',e=>{if(e.shiftKey&&e.key.toLowerCase()==='h'&&!e.ctrlKey&&!e.metaKey)hide()})
+for(const c of document.querySelectorAll('[data-copy]'))c.onclick=async()=>{try{await navigator.clipboard.writeText(c.previousElementSibling.textContent);c.textContent='Copied'}catch{c.textContent='Select the text to copy'}setTimeout(()=>c.textContent='Copy',1600)}
+}</script>
 </body>
 </html>
