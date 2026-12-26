@@ -61,9 +61,11 @@ export function useUpload({ onSuccess, notify = () => {} } = {}) {
       const skipped = result.duplicateCount;
       notify({
         type: 'success',
+        duration: result.warnings?.length ? 20000 : undefined, // time to read them
         title: 'Statement uploaded',
         message: `${added} new transaction${added === 1 ? '' : 's'} added from ${result.statementInfo.fileName}.`,
         details: [
+          ...(result.warnings || []),
           ...(skipped ? [`${skipped} already-known transaction${skipped === 1 ? '' : 's'} skipped`] : []),
           `Period: ${result.statementInfo.periodStart} to ${result.statementInfo.periodEnd}`,
           ...(card ? [`Card: ${card}`] : []),
