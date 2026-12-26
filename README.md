@@ -186,15 +186,34 @@ Screenshots in issues or docs must only use synthetic data (`bun scripts/generat
 
 1. **Upload** a credit card statement CSV (drag-and-drop or file picker)
 2. **Auto-detect** — parser finds the header row, delimiter, bank name and card number
-3. **Parse & deduplicate** — transactions validated, deduplicated by hash, stored in SQLite
+3. **Parse & deduplicate** — transactions validated, deduplicated by hash (identical same-day payments are kept), stored in SQLite
 4. **Browse dashboards** — monthly trends, top merchants, debit/credit ratios, searchable transactions
 5. **Ask AI** (optional) — e.g. *"how much did I spend on groceries last month?"*
 
 ## CSV format
 
-The parser reads one layout: a header row with `DATE`, `Description`, `AMT` and `Debit /Credit` columns, separated by `~|~` or `~`, after any number of metadata rows. Comma-separated files are not supported.
+The file needs a header row with a date, a description and an amount. Rows above the header and totals below the table are ignored.
 
-**Example structure:**
+| Part | What is recognised |
+|---|---|
+| Delimiter | `,` `;` tab `\|` `~` `~\|~`, with quoted fields. Amounts with commas must be quoted in a comma-separated file |
+| Date | `Transaction Date`, `Txn Date`, `Date`, … (a posting or value date is used only if there is nothing else) |
+| Description | `Description`, `Transaction Details`, `Narration`, `Particulars`, `Merchant`, … |
+| Amount | `Amount`, `Amt`, `Amount (in Rs)`, `Amount (INR)`, …, or separate `Debit` and `Credit` columns |
+| Credits | a `Dr/Cr`, `Debit /Credit` or `Type` column, `Cr`/`Dr` next to the amount, or a negative or `(bracketed)` amount |
+| Date format | `DD/MM/YYYY` (or `-`, `.`), `YYYY-MM-DD`, `23 Apr 2025`, `23-APR-25`. Day first, unless the dates in the file only make sense month first |
+
+Header names are matched exactly (ignoring case and punctuation). An unknown layout is refused with the columns that were found, and the full lists are at the top of `src/server/parser.js`. When the file doesn't state which rows are credits, the upload message says what was assumed.
+
+These rules are tested with synthetic files, not with real bank exports. If yours is refused, open an issue with just its header row.
+
+**Examples:**
+
+```csv
+Date,Description,Amount,Dr/Cr
+25/12/2025,GROCERY STORE,"1,234.56",Dr
+26/12/2025,PAYMENT RECEIVED,"5,000.00",Cr
+```
 
 ```
 Name~|~JOHN DOE
@@ -205,7 +224,7 @@ Domestic~|~Customer~|~25/12/2025~|~GROCERY STORE~|~1,234.56~|~~|~25
 Domestic~|~Customer~|~26/12/2025~|~PAYMENT RECEIVED~|~5,000.00~|~Cr~|~0
 ```
 
-The parser recognises the names of 15 banks in the metadata or file name, but the file must still use the layout above. If it can't find the bank or card, the app asks for them.
+The parser recognises the names of 15 banks in the metadata or file name. If it can't find the bank or card, the app asks for them.
 
 ## Tech stack
 

@@ -28,8 +28,8 @@ import {
   getTransactionsForExport,
   optimizeDatabase,
 } from './db.js';
-import { generateFileHash, generateTxHash } from './utils.js';
-import { parseCSV } from './parser.js';
+import { generateFileHash, hashTransactions } from './utils.js';
+import { parseCSV, CsvFormatError } from './parser.js';
 import { checkHealth, generateSQL, summarizeResults } from './ollama.js';
 import { MAX_UPLOAD_SIZE, OLLAMA_SUMMARIZE } from './config.js';
 import { startedAt } from './dataVersion.js';
@@ -203,10 +203,11 @@ async function handleUpload(req) {
   try {
     parsed = await parseCSV(content, fileName);
   } catch (error) {
+    if (error instanceof CsvFormatError) return fail(400, error.message);
     console.error('CSV parse failed:', error);
     return fail(400, 'Could not parse CSV. Is this a supported statement format?');
   }
-  const { transactions, cardInfo } = parsed;
+  const { transactions, cardInfo, warnings } = parsed;
 
   if (transactions.length === 0) return fail(400, 'No valid transactions found in CSV');
 
@@ -237,10 +238,11 @@ async function handleUpload(req) {
       fileName, fileHash, periodStart, periodEnd, transactions.length, cardId
     );
     const getCategoryId = createCategoryMatcher();
+    const hashes = hashTransactions(transactions);
     let newCount = 0;
-    for (const tx of transactions) {
+    for (const [i, tx] of transactions.entries()) {
       newCount += insertTransaction(
-        generateTxHash(tx.date, tx.amount, tx.description),
+        hashes[i],
         tx.date, tx.amount, tx.description, tx.isCredit, tx.type,
         statementId, getCategoryId(tx.description)
       );
@@ -254,6 +256,7 @@ async function handleUpload(req) {
     success: true,
     newCount,
     duplicateCount,
+    warnings,
     statementInfo: {
       id: statementId,
       fileName,
