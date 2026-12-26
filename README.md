@@ -2,7 +2,7 @@
 
 **पैसा किधर गया?!** — *"Where did the money go?!"*
 
-**expense_tracker** is a free, open-source, self-hosted expense tracker and analyzer for Indian credit card statements (HDFC, ICICI, SBI, Axis, Kotak and more). Upload CSVs, get dashboards and charts — no cloud, no signup, everything stays on your machine.
+**expense_tracker** is a free, open-source, self-hosted expense tracker and analyzer for Indian credit card statements. Upload CSVs, get dashboards and charts — no cloud, no signup, everything stays on your machine.
 
 ## Screenshots
 
@@ -25,14 +25,14 @@
 
 - **Instant visual analytics** — upload credit card CSVs and get interactive charts in seconds
 - **AI assistant** — ask questions about your spending in plain English (local Ollama; data never leaves your device)
-- **Multi-card support** — auto-detects bank and card number from 15 Indian banks
+- **Multi-card support** — reads the card number and bank name from the statement, and asks when it can't
 - **Answers the question first** — the Overview opens with how much went out and a single strip showing where it went; tap a category to see its transactions
 - **Overview, Transactions and Insights** — global card + period filters that stay in the URL, a searchable transactions page, trends, category split, top merchants and day-of-week patterns
 - **Built for your phone** — bottom tab bar, bottom sheets, installable as an app (PWA)
 - **Privacy mode** — hide every amount with one tap or `Shift+H` when someone's looking at your screen
 - **Light/dark theme** — plus a toggle to show or hide credit transactions
 - **Secure by default** — CSRF protection, strict CSP, no third-party requests, optional app password
-- **Zero config** — smart deduplication, format auto-detection, drag-and-drop upload
+- **Zero config** — deduplication and drag-and-drop upload
 
 ---
 
@@ -185,14 +185,14 @@ Screenshots in issues or docs must only use synthetic data (`bun scripts/generat
 ## How it works
 
 1. **Upload** a credit card statement CSV (drag-and-drop or file picker)
-2. **Auto-detect** — parser finds format, delimiter, bank name, and card number
+2. **Auto-detect** — parser finds the header row, delimiter, bank name and card number
 3. **Parse & deduplicate** — transactions validated, deduplicated by hash, stored in SQLite
 4. **Browse dashboards** — monthly trends, top merchants, debit/credit ratios, searchable transactions
 5. **Ask AI** (optional) — e.g. *"how much did I spend on groceries last month?"*
 
 ## CSV format
 
-The parser auto-detects the format. It looks for rows with `DATE` and `AMT` columns, supports `~|~` and `~` delimiters, and handles variable metadata rows.
+The parser reads one layout: a header row with `DATE`, `Description`, `AMT` and `Debit /Credit` columns, separated by `~|~` or `~`, after any number of metadata rows. Comma-separated files are not supported.
 
 **Example structure:**
 
@@ -205,7 +205,7 @@ Domestic~|~Customer~|~25/12/2025~|~GROCERY STORE~|~1,234.56~|~~|~25
 Domestic~|~Customer~|~26/12/2025~|~PAYMENT RECEIVED~|~5,000.00~|~Cr~|~0
 ```
 
-Works with HDFC, ICICI, SBI, Axis, Kotak, and 10 other Indian banks. If detection fails, the app prompts for bank and card details manually.
+The parser recognises the names of 15 banks in the metadata or file name, but the file must still use the layout above. If it can't find the bank or card, the app asks for them.
 
 ## Tech stack
 
