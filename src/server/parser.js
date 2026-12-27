@@ -1,49 +1,98 @@
 import Papa from 'papaparse';
-import { parseDate, parseAmount } from './utils.js';
+import { parseDate, parseMoney, dateOrderEvidence } from './utils.js';
 
-/**
- * Auto-detect delimiter used in CSV file
- * @param {string} content - Full CSV content
- * @returns {string} - Detected delimiter ('~|~' or '~')
- */
-function detectDelimiter(content) {
-  const lines = content.split(/\r?\n/);
+/** The file is not a statement we can read; the message is safe to show to the user. */
+export class CsvFormatError extends Error {}
 
-  // Look for the header row that contains DATE and AMT
-  for (const line of lines) {
-    if (line.includes('DATE') && line.includes('AMT')) {
-      // Check which delimiter is used
-      if (line.includes('~|~')) {
-        return '~|~';
-      } else if (line.includes('~')) {
-        return '~';
-      }
-    }
-  }
+// Longest first: a `~|~` file also contains `~` and `|`.
+const DELIMITERS = ['~|~', '~', '\t', ';', '|', ','];
 
-  // Default to the most common format
-  return '~|~';
+// Header names per role, best match first. Compared after normaliseHeader().
+const HEADERS = {
+  date: [
+    'transaction date', 'txn date', 'trans date', 'tran date', 'trxn date', 'date of transaction',
+    'transaction date time', 'transaction date and time', 'purchase date', 'date', 'date time', 'date and time',
+    'posting date', 'posted date', 'post date', 'value date',
+  ],
+  description: [
+    'description', 'transaction description', 'txn description', 'transaction details', 'txn details', 'details',
+    'narration', 'particulars', 'transaction particulars', 'merchant', 'merchant name', 'payee', 'remarks',
+    'transaction remarks',
+  ],
+  amount: [
+    'inr', 'billed amount', 'billing amount', 'amount', 'amt', 'transaction amount', 'txn amount',
+    'transaction amt', 'txn amt', 'amount dr cr', 'amount cr dr',
+  ],
+  debit: ['debit', 'debits', 'debit amount', 'debit amt', 'dr', 'dr amount', 'withdrawal', 'withdrawals', 'withdrawal amount', 'withdrawal amt'],
+  credit: ['credit', 'credits', 'credit amount', 'credit amt', 'cr', 'cr amount', 'deposit', 'deposits', 'deposit amount', 'deposit amt'],
+  // A column that exists to mark credits (blank = debit), and one that may or may not.
+  flag: ['debit credit', 'credit debit', 'dr cr', 'cr dr', 'debit credit indicator', 'dr cr indicator'],
+  type: ['type', 'transaction type', 'txn type'],
+};
+// Cheap test before splitting a line: every usable header has both. Near misses are only
+// collected for the error message, and only near the top, to keep big files fast.
+const HEADER_HINT = /(?=.*date).*(am(oun)?t|inr|₹|debit|withdrawal|\bdr\b)/i;
+const NEAR_MISS_LINES = 200;
+
+const TYPE_CREDIT = /^(cr|credit|c)\.?$/i;
+const TYPE_DEBIT = /^(dr|debit|d)\.?$/i;
+
+/** "Debit /Credit" -> "debit credit", "Amount (in Rs.)" -> "amount", "Amount (USD)" -> "amount usd" */
+function normaliseHeader(cell) {
+  const words = cell.toLowerCase().replace(/₹/g, ' inr ').replace(/&/g, ' and ').match(/[a-z0-9]+/g) || [];
+  const rest = words.filter(w => !['in', 'rs', 'inr', 'rupees'].includes(w));
+  return rest.length ? rest.join(' ') : (words.includes('inr') ? 'inr' : '');
 }
 
-/**
- * Find the line number containing the header row
- * @param {string} content - Full CSV content
- * @returns {number} - Line index of header row (0-based)
- */
-function findHeaderRowIndex(content) {
-  const lines = content.split(/\r?\n/);
-
-  // Look for row with both DATE and AMT columns (case-insensitive check)
-  const headerIndex = lines.findIndex(line => {
-    const upperLine = line.toUpperCase();
-    return upperLine.includes('DATE') && upperLine.includes('AMT');
-  });
-
-  if (headerIndex === -1) {
-    throw new Error('Could not find header row with DATE and AMT columns');
+/** Column index per role; null when the row is not a usable header. */
+function mapColumns(cells) {
+  const names = cells.map(normaliseHeader);
+  const columns = {};
+  for (const [role, synonyms] of Object.entries(HEADERS)) {
+    const name = synonyms.find(s => names.includes(s));
+    if (name !== undefined) columns[role] = names.indexOf(name);
   }
+  // "Amount" next to "Amount (INR)": take the rupee one. Two we can't tell apart: take neither.
+  if (columns.amount !== undefined) {
+    const same = names.flatMap((n, i) => (n === names[columns.amount] ? [i] : []));
+    if (same.length > 1) {
+      const inr = same.filter(i => /₹|\binr\b|\brs\b/i.test(cells[i]));
+      columns.amount = inr.length === 1 ? inr[0] : undefined;
+    }
+  }
+  return columns;
+}
 
-  return headerIndex;
+// Either separate debit and credit columns, or one amount column. An amount plus only one
+// of the two is ambiguous, so it doesn't count.
+const hasSplit = c => c.debit !== undefined && c.credit !== undefined;
+const hasAmount = c => hasSplit(c) || (c.amount !== undefined && c.debit === undefined && c.credit === undefined);
+const isComplete = c => c.date !== undefined && c.description !== undefined && hasAmount(c);
+
+/**
+ * Find the header row, its delimiter and the columns we need.
+ * @param {string[]} lines
+ * @returns {{ headerIndex: number, delimiter: string, columns: object }}
+ */
+function findHeader(lines) {
+  let closest = { score: 0, cells: [] };
+  for (let headerIndex = 0; headerIndex < lines.length; headerIndex++) {
+    const line = lines[headerIndex];
+    if (headerIndex >= NEAR_MISS_LINES && !HEADER_HINT.test(line)) continue;
+    for (const delimiter of DELIMITERS) {
+      if (!line.includes(delimiter)) continue;
+      const cells = (Papa.parse(line, { delimiter }).data[0] || []).map(c => c.trim());
+      const columns = mapColumns(cells);
+      if (isComplete(columns)) return { headerIndex, delimiter, columns };
+      const score = Object.keys(columns).length;
+      if (score > closest.score) closest = { score, cells };
+    }
+  }
+  const found = closest.cells.filter(Boolean).slice(0, 12).map(c => c.slice(0, 40)).join(', ');
+  throw new CsvFormatError(
+    'Could not find a header row with date, description and amount columns. ' +
+    (found ? `Closest row has: ${found}.` : 'No known column names were found.')
+  );
 }
 
 /**
@@ -112,7 +161,7 @@ export function extractCardInfo(fileContent, headerIndex, fileName) {
 
   // Look for card number line (e.g. "Card No: 4111 11XX XXXX 1234")
   for (const line of lines) {
-    if (/card\s*no/i.test(line)) {
+    if (/card\s*(no|number)/i.test(line)) {
       const digits = line.match(/(\d{4})\s*$/);
       if (digits) {
         cardLast4 = digits[1];
@@ -152,106 +201,115 @@ export function extractCardInfo(fileContent, headerIndex, fileName) {
  * Parse credit card CSV file content
  * @param {string} fileContent - Raw CSV file content
  * @param {string} [fileName] - Original filename for bank detection fallback
- * @returns {Promise<{ transactions: Array, cardInfo: { bankName: string|null, cardLast4: string|null } }>}
+ * @returns {Promise<{ transactions: Array, cardInfo: { bankName: string|null, cardLast4: string|null }, warnings: string[] }>}
  */
 export async function parseCSV(fileContent, fileName) {
-  return new Promise((resolve, reject) => {
-    try {
-      // Auto-detect delimiter
-      const delimiter = detectDelimiter(fileContent);
+  const content = fileContent.replace(/^\uFEFF/, '');
+  const lines = content.split(/\r\n?|\n/);
+  const { headerIndex, delimiter, columns } = findHeader(lines);
+  const { data } = Papa.parse(lines.slice(headerIndex + 1).join('\n'), { delimiter, skipEmptyLines: true });
 
-      // Find header row
-      const headerIndex = findHeaderRowIndex(fileContent);
+  // More cells than headers in a comma file means an unquoted "1,234.50": the columns have shifted.
+  const width = delimiter === ',' ? Papa.parse(lines[headerIndex], { delimiter }).data[0].length : Infinity;
+  const { transactions, warnings } = readRows(data, columns, width);
+  if (transactions.length === 0) {
+    throw new CsvFormatError('Found the header row, but no row below it has a readable date and amount.');
+  }
+  return { transactions, cardInfo: extractCardInfo(content, headerIndex, fileName), warnings };
+}
 
-      // Split lines and keep from header row onwards
-      const lines = fileContent.split(/\r?\n/);
-      const processedContent = lines.slice(headerIndex).join('\n');
-
-      // Extract card info from metadata section
-      const cardInfo = extractCardInfo(fileContent, headerIndex, fileName);
-
-      // Parse with auto-detected delimiter
-      Papa.parse(processedContent, {
-        delimiter: delimiter,
-        header: true,
-        skipEmptyLines: true,
-        complete: (results) => {
-          try {
-            // Validate expected columns exist
-            const firstRow = results.data[0];
-            if (!firstRow || !('AMT' in firstRow) || !('DATE' in firstRow)) {
-              reject(new Error(
-                `Invalid CSV format. Expected credit card statement with DATE and AMT columns.\n` +
-                `Found columns: ${firstRow ? Object.keys(firstRow).join(', ') : 'none'}`
-              ));
-              return;
-            }
-
-            const transformed = transformCreditCardData(results.data);
-
-            if (transformed.length === 0) {
-              reject(new Error('No valid transactions found in the CSV file.'));
-              return;
-            }
-
-            resolve({ transactions: transformed, cardInfo });
-          } catch (error) {
-            reject(error);
-          }
-        },
-        error: (err) => {
-          reject(new Error('Failed to parse CSV: ' + err.message));
-        }
-      });
-    } catch (error) {
-      reject(error);
-    }
-  });
+/** Amount and direction of one row; throws when the cells are not readable. */
+function readMoney(cell, columns) {
+  if (!hasSplit(columns)) {
+    const money = parseMoney(cell(columns.amount));
+    const type = cell(columns.flag ?? columns.type);
+    if (TYPE_CREDIT.test(type)) money.marker = 'cr';
+    else if (TYPE_DEBIT.test(type)) money.marker = 'dr';
+    return money;
+  }
+  const read = column => (/\d/.test(cell(column)) ? parseMoney(cell(column)).amount : 0);
+  const debit = read(columns.debit);
+  const credit = read(columns.credit);
+  if (debit && credit) throw new Error('Both debit and credit are filled in');
+  return { amount: debit || credit, sign: '', marker: credit ? 'cr' : 'dr' };
 }
 
 /**
- * Transform raw CSV data to normalized transaction format
- * @param {Array} data - Raw parsed CSV rows
- * @returns {Array} - Transformed transactions
+ * Turn raw rows into transactions. Rows without a date and an amount (footers,
+ * totals, blank lines) are ignored; rows that look like transactions but can't
+ * be read are counted in a warning.
  */
-function transformCreditCardData(data) {
-  return data
-    .map(row => {
-      try {
-        // Parse amount: remove commas and convert to number
-        const amountStr = String(row['AMT'] || '').trim();
-        if (!amountStr) return null;
-        const amount = parseAmount(amountStr);
+function readRows(rows, columns, width) {
+  const parsed = [];
+  let unreadable = 0;
+  for (const row of rows) {
+    const cell = column => (row[column] ?? '').trim();
+    const dateCell = cell(columns.date);
+    if (!/\d/.test(dateCell)) continue;
+    try {
+      if (row.slice(width).some(extra => extra.trim())) throw new Error('Row has more cells than the header');
+      const money = readMoney(cell, columns);
+      if (money.amount) parsed.push({ ...money, dateCell, description: cell(columns.description) });
+    } catch {
+      if (looksLikeDate(dateCell)) unreadable++;
+    }
+  }
 
-        // Parse date: DD/MM/YYYY HH:MM:SS format
-        const dateStr = String(row['DATE'] || '').trim();
-        if (!dateStr) return null;
-        const date = parseDate(dateStr);
+  // Day first (India), unless some dates only work month first and none only day first.
+  const evidence = new Set(parsed.map(p => dateOrderEvidence(p.dateCell)));
+  const monthFirst = evidence.has('month') && !evidence.has('day');
 
-        // Get description and transaction type
-        const description = String(row['Description'] || '').trim();
+  const { isCredit, note } = directionRule(parsed, columns);
+  const transactions = [];
+  for (const p of parsed) {
+    let date;
+    try {
+      date = parseDate(p.dateCell, monthFirst);
+    } catch {
+      if (looksLikeDate(p.dateCell)) unreadable++;
+      continue;
+    }
+    const credit = isCredit(p);
+    transactions.push({
+      date, // ISO format: YYYY-MM-DD
+      amount: p.amount,
+      description: p.description,
+      isCredit: credit,
+      type: credit ? 'Credit' : 'Debit',
+    });
+  }
 
-        // Handle both "Debit /Credit" and "Debit / Credit" (with/without space)
-        const debitCreditCol = row['Debit /Credit'] || row['Debit / Credit'] || '';
-        const isCredit = String(debitCreditCol).trim() === 'Cr';
+  const warnings = note ? [note] : [];
+  if (unreadable) warnings.push(`${unreadable} row${unreadable === 1 ? '' : 's'} could not be read and ${unreadable === 1 ? 'was' : 'were'} skipped.`);
+  return { transactions, warnings };
+}
 
-        // Validate required fields
-        if (!amount || isNaN(amount) || !date) {
-          return null;
-        }
+const looksLikeDate = text => /^\d{1,4}[-/. ]?(\d{1,2}|[a-z]{3,9})[-/. ,]*\d{2,4}\b/i.test(text);
 
-        return {
-          date: date,              // ISO format: YYYY-MM-DD
-          amount: amount,
-          description: description,
-          isCredit: isCredit,
-          type: isCredit ? 'Credit' : 'Debit'
-        };
-      } catch (error) {
-        // Skip invalid rows
-        console.warn('Skipping invalid row:', error.message);
-        return null;
-      }
-    })
-    .filter(row => row !== null); // Remove invalid rows
+/**
+ * Decide which rows are credits. A Cr/Dr marker always wins. Without one the sign
+ * decides: negative is a credit, unless most amounts are negative (then spending is).
+ * Anything inferred rather than stated by the file comes back as a note for the user.
+ */
+function directionRule(rows, columns) {
+  const marked = rows.some(r => r.marker);
+  const unmarked = rows.filter(r => !r.marker);
+  const minus = unmarked.filter(r => r.sign === '-').length;
+  const plus = unmarked.filter(r => r.sign === '+').length;
+
+  let creditSign = '-';
+  let note = null;
+  if (minus > unmarked.length / 2) {
+    creditSign = null; // spending is negative, everything else came in
+    note = 'Most amounts are negative, so negative amounts were counted as spending and the rest as credits.';
+  } else if (!minus && plus && plus < unmarked.length) {
+    creditSign = '+';
+    note = 'Amounts marked + were counted as credits.';
+  } else if (!minus && !marked && columns.flag === undefined) {
+    note = 'This file does not mark credits, so every row was counted as spending.';
+  }
+  return {
+    isCredit: r => (r.marker ? r.marker === 'cr' : creditSign ? r.sign === creditSign : r.sign !== '-'),
+    note,
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateFileHash, generateTxHash, parseDate, parseAmount } from '../utils.js';
+import { generateFileHash, generateTxHash, hashTransactions, parseDate, parseAmount, parseMoney } from '../utils.js';
 
 describe('generateFileHash', () => {
   it('should generate consistent SHA-256 hash for same content', () => {
@@ -73,7 +73,48 @@ describe('generateTxHash', () => {
   });
 });
 
+describe('hashTransactions', () => {
+  const tx = (description, amount = 100) => ({ date: '2025-12-25', amount, description });
+
+  it('keeps the original hash for the first and numbers identical ones after it', () => {
+    const [a, b, a2, a3] = hashTransactions([tx('Cafe'), tx('Shop'), tx('CAFE '), tx('Cafe')]);
+    expect(a).toBe(generateTxHash('2025-12-25', 100, 'Cafe'));
+    expect(b).toBe(generateTxHash('2025-12-25', 100, 'Shop'));
+    expect(new Set([a, b, a2, a3]).size).toBe(4);
+    expect(hashTransactions([tx('Cafe'), tx('Cafe'), tx('Cafe')])).toEqual([a, a2, a3]);
+  });
+});
+
+describe('parseMoney', () => {
+  it.each([
+    ['₹1,23,456.78', 123456.78, '', null], ['Rs. 500', 500, '', null], ['500.00 Cr', 500, '', 'cr'],
+    ['500Dr.', 500, '', 'dr'], ['500 (CR)', 500, '', 'cr'], ['Cr 500', 500, '', 'cr'],
+    ['(500.00)', 500, '-', null], ['-₹500', 500, '-', null], ['₹ -500', 500, '-', null],
+    ['500-', 500, '-', null], ['+ 500', 500, '+', null], ['\u2212500', 500, '-', null],
+  ])('reads %s', (cell, amount, sign, marker) => {
+    expect(parseMoney(cell)).toEqual({ amount, sign, marker });
+  });
+
+  it.each(['$5', '1.234,56', '1234,56', '12 34', '--5', '', 'Cr', '500 USD', '1,2'])('refuses %j', cell => {
+    expect(() => parseMoney(cell)).toThrow('Invalid amount');
+  });
+});
+
 describe('parseDate', () => {
+  it.each([
+    ['23-04-2025'], ['23.04.2025'], ['2025-04-23'], ['2025-04-23T10:00:00'], ['23 Apr 2025'], ['23 April 2025, 10:30 AM'],
+    ['23-APR-25'], ['23/04/25'], ['23/Apr/2025'],
+  ])('reads %s', text => expect(parseDate(text)).toBe('2025-04-23'));
+
+  it('reads month-first only when told to', () => {
+    expect(parseDate('04/05/2025')).toBe('2025-05-04');
+    expect(parseDate('04/05/2025', true)).toBe('2025-04-05');
+  });
+
+  it.each(['31/02/2025', '04/23/2025', '23/04/202', '23/04', '23 Foo 2025', '1234567', ''])('refuses %j', text => {
+    expect(() => parseDate(text)).toThrow('Invalid date');
+  });
+
   it('should parse DD/MM/YYYY format to ISO', () => {
     expect(parseDate('25/12/2025 10:30:00')).toBe('2025-12-25');
     expect(parseDate('01/01/2026')).toBe('2026-01-01');

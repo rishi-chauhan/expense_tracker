@@ -64,7 +64,7 @@ Dev password (optional): `printf '%s' 'pw' | bun scripts/hash-password.js`, then
 ### Data flow
 
 1. Upload (`UploadDialog` / Overview empty state / drop anywhere) → `useUpload` → `POST /api/upload` (FormData). Results are **toasts**.
-2. Server parses (`parser.js`), dedupes by file hash + per-tx hash, stores. Card not detected → 422 `needsCardInfo` → `CardInfoModal` → re-send with overrides.
+2. Server parses (`parser.js`: finds the header row by exact column-name synonyms in `HEADERS`, any common delimiter; unknown layout → `CsvFormatError`, whose message is shown to the user; anything inferred, such as which sign means credit, → `warnings` in the response), dedupes by file hash + per-tx hash (`hashTransactions` numbers identical rows within a file; the first keeps the plain hash), stores. Card not detected → 422 `needsCardInfo` → `CardInfoModal` → re-send with overrides.
 3. `useTransactions` fetches `/api/transactions` (lean columns) + `/api/cards`; `transformTransactions` precomputes `Date` (local midnight), `DateStr`, `Ts`, `MonthKey`, `WeekKey`, `DescLower`, `IsCCPayment`.
 4. `FilterProvider` computes `filtered` once (card + analytics filter + date range) for all pages.
 

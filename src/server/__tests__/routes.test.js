@@ -105,6 +105,39 @@ describe('API Routes', () => {
     });
   });
 
+  describe('POST /api/upload, generic CSV and duplicates', () => {
+    const upload = async (csv, name = 'x.csv') => {
+      const body = new FormData();
+      body.append('file', new File([csv], name, { type: 'text/csv' }));
+      body.append('bankName', 'Test Bank');
+      body.append('cardLast4', '4321');
+      const req = new Request('http://localhost:3000/api/upload', { method: 'POST', body });
+      const res = await handleApiRequest(req, new URL(req.url));
+      return { status: res.status, ...(await res.json()) };
+    };
+    const HEAD = 'Date,Description,Amount,Dr/Cr\n';
+    const COFFEE = '07/03/2019,DUP COFFEE,150.00,Dr\n';
+
+    it('keeps identical same-day payments and still skips them in later files', async () => {
+      const first = await upload(HEAD + COFFEE + COFFEE);
+      expect(first).toMatchObject({ status: 200, newCount: 2, duplicateCount: 0, warnings: [] });
+
+      expect((await upload(HEAD + COFFEE + COFFEE)).isDuplicate).toBe(true);
+
+      const overlapping = await upload(`${HEAD}${COFFEE}08/03/2019,DUP TEA,20.00,Dr\n${COFFEE}`);
+      expect(overlapping).toMatchObject({ newCount: 1, duplicateCount: 2 });
+
+      const third = await upload(HEAD + COFFEE + COFFEE + COFFEE);
+      expect(third).toMatchObject({ newCount: 1, duplicateCount: 2 });
+    });
+
+    it('names the columns it found when the layout is unknown', async () => {
+      const res = await upload('Date,Description,Amount (USD)\n07/03/2019,A,1\n');
+      expect(res.status).toBe(400);
+      expect(res.error).toContain('Date, Description, Amount (USD)');
+    });
+  });
+
   describe('DELETE /api/statements/:id', () => {
     it('should return 404 for non-existent statement', async () => {
       const req = new Request('http://localhost:3000/api/statements/999999', {

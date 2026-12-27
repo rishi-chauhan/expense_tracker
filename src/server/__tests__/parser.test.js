@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCSV, extractStatementMetadata, extractCardInfo } from '../parser.js';
+import { parseCSV, CsvFormatError, extractStatementMetadata, extractCardInfo } from '../parser.js';
 import { readFileSync } from 'fs';
 import path from 'path';
 
@@ -49,7 +49,7 @@ describe('parseCSV', () => {
   it('should validate required columns (AMT, DATE)', async () => {
     const invalidCSV = 'Invalid~|~Data\nNo~|~Columns';
 
-    await expect(parseCSV(invalidCSV)).rejects.toThrow('Could not find header row with DATE and AMT columns');
+    await expect(parseCSV(invalidCSV)).rejects.toThrow('Could not find a header row with date, description and amount columns');
   });
 
   it('should filter out invalid transactions', async () => {
@@ -288,21 +288,21 @@ Transaction~|~Some data
       `.trim();
 
       await expect(parseCSV(csvWithoutHeader)).rejects.toThrow(
-        'Could not find header row with DATE and AMT columns'
+        'Could not find a header row with date, description and amount columns'
       );
     });
 
-    it('should handle case-insensitive header detection', async () => {
-      // Header detection is case-insensitive, but column names must be uppercase for parsing
+    it('should match header names case-insensitively', async () => {
       const csvMixedCase = `
 Name~|~John Doe
-Transaction type~|~Customer~|~DATE~|~Description~|~AMT~|~Debit /Credit~|~REWARDS
-Domestic~|~Test~|~25/12/2025~|~Test Store~|~100.50~|~~|~10
+Transaction type~|~Customer~|~Date~|~description~|~Amt~|~Debit /Credit~|~REWARDS
+Domestic~|~Test~|~25/12/2025~|~Test Store~|~100.50~|~Cr~|~10
       `.trim();
 
       const { transactions } = await parseCSV(csvMixedCase);
-      expect(transactions.length).toBe(1);
-      expect(transactions[0].amount).toBe(100.50);
+      expect(transactions).toEqual([
+        { date: '2025-12-25', amount: 100.5, description: 'Test Store', isCredit: true, type: 'Credit' },
+      ]);
     });
 
     it('should skip footer rows like "Closing Balance"', async () => {
@@ -319,6 +319,84 @@ Domestic~|~Test~|~25/12/2025~|~Valid TX~|~100.50~|~~|~10
       expect(transactions.length).toBe(1);
       expect(transactions[0].description).toBe('Valid TX');
       expect(transactions[0].amount).toBe(100.50);
+    });
+  });
+
+  // Made-up layouts that exercise the parser. None of them is a copy of a real bank's file.
+  describe('Generic CSV layouts (synthetic)', () => {
+    const rows = async csv => (await parseCSV(csv)).transactions.map(t => [t.date, t.description, t.amount, t.type]);
+    const SHOP = ['2025-04-23', 'SHOP', 1234.5, 'Debit'];
+    const REFUND = ['2025-04-24', 'REFUND', 100, 'Credit'];
+
+    it.each([[','], [';'], ['\t'], ['|'], ['~'], ['~|~']])('reads %j as the delimiter', async d => {
+      const csv = [['Date', 'Description', 'Amount', 'Dr/Cr'], ['23/04/2025', 'SHOP', '"1,234.50"', 'Dr'], ['24/04/2025', 'REFUND', '100', 'Cr']]
+        .map(r => r.join(d)).join('\n');
+      expect(await rows(csv)).toEqual([SHOP, REFUND]);
+    });
+
+    it('handles a BOM, metadata rows, quoted delimiters and footers', async () => {
+      const csv = '\uFEFFName,TEST USER\r\nCard Number,XXXX XXXX XXXX 1234,\r\nStatement Date,30/04/2025\r\nTotal Amount Due,"5,000.00"\r\n\r\n' +
+        '"Transaction Date","Details","Amount (in Rs.)"\r\n"23/04/2025","SHOP, ""MAIN"" ROAD","1,234.50 Dr"\r\n"24/04/2025","REFUND","100.00 Cr"\r\n,Total,"1,334.50"\r\n';
+      const { transactions, cardInfo, warnings } = await parseCSV(csv, 'x.csv');
+      expect(transactions.map(t => [t.date, t.description, t.amount, t.type])).toEqual([
+        ['2025-04-23', 'SHOP, "MAIN" ROAD', 1234.5, 'Debit'], REFUND,
+      ]);
+      expect(cardInfo.cardLast4).toBe('1234');
+      expect(warnings).toEqual([]);
+    });
+
+    it('reads separate debit and credit columns', async () => {
+      expect(await rows('Date,Narration,Debit Amount,Credit Amount,Balance\n23/04/2025,SHOP,"1,234.50",,9\n24/04/2025,REFUND,-,100.00,9'))
+        .toEqual([SHOP, REFUND]);
+    });
+
+    it('prefers the transaction date and the rupee amount', async () => {
+      expect(await rows('Posting Date,Transaction Date,Description,Amount,Amount (INR),Type\n25/04/2025,23/04/2025,SHOP,14.50,"1,234.50",Debit\n26/04/2025,24/04/2025,REFUND,1,100,Credit'))
+        .toEqual([SHOP, REFUND]);
+    });
+
+    it('reads currency symbols, negatives and parentheses as credits', async () => {
+      const csv = 'Date,Merchant,Amount\n23/04/2025,SHOP,"₹1,234.50"\n23/04/2025,SHOP,"Rs. 1,234.50"\n24/04/2025,REFUND,-₹100\n24/04/2025,REFUND,(100.00)\n23/04/2025,SHOP,"INR 1,234.50"';
+      expect(await rows(csv)).toEqual([SHOP, SHOP, REFUND, REFUND, SHOP]);
+      expect((await parseCSV(csv)).warnings).toEqual([]);
+    });
+
+    it('says so when it has to infer which rows are credits', async () => {
+      const h = 'Date,Description,Amount\n';
+      const negativeSpend = await parseCSV(`${h}23/04/2025,A,-10\n24/04/2025,B,-20\n25/04/2025,PAY,30`);
+      expect(negativeSpend.transactions.map(t => t.type)).toEqual(['Debit', 'Debit', 'Credit']);
+      expect(negativeSpend.warnings[0]).toMatch(/Most amounts are negative/);
+      const plus = await parseCSV(`${h}23/04/2025,A,10\n25/04/2025,PAY,+ 30`);
+      expect(plus.transactions.map(t => t.type)).toEqual(['Debit', 'Credit']);
+      expect(plus.warnings[0]).toMatch(/marked \+/);
+      const plain = await parseCSV(`${h}23/04/2025,A,10`);
+      expect(plain.warnings[0]).toMatch(/does not mark credits/);
+    });
+
+    it('is day-first unless the dates in the file prove month-first', async () => {
+      const dates = async (...d) => (await rows(`Date,Description,Amount,Dr/Cr\n${d.map(x => `${x},A,1,Dr`).join('\n')}`)).map(r => r[0]);
+      expect(await dates('05/06/2025')).toEqual(['2025-06-05']);
+      expect(await dates('05/06/2025', '25/06/2025')).toEqual(['2025-06-05', '2025-06-25']);
+      expect(await dates('05/06/2025', '05/25/2025')).toEqual(['2025-05-06', '2025-05-25']);
+      // Contradiction: stay day-first and skip what doesn't fit.
+      expect(await dates('05/06/2025', '25/06/2025', '06/25/2025')).toEqual(['2025-06-05', '2025-06-25']);
+    });
+
+    it('warns about rows it skips, including shifted columns from an unquoted comma', async () => {
+      const { transactions, warnings } = await parseCSV('Date,Description,Amount,Dr/Cr\n23/04/2025,A,1,234.50,Dr\n23/04/2025,B,$5,Dr\n24/04/2025,C,7,Dr');
+      expect(transactions.map(t => t.description)).toEqual(['C']);
+      expect(warnings).toEqual(['2 rows could not be read and were skipped.']);
+    });
+
+    it.each([
+      ['a foreign currency amount', 'Date,Description,Amount (USD)\n23/04/2025,A,1'],
+      ['no description', 'Date,Amount\n23/04/2025,1'],
+      ['an amount plus a lone credit column', 'Date,Description,Amount,Credit\n23/04/2025,A,1,'],
+      ['two identical amount columns', 'Date,Description,Amount,Amount\n23/04/2025,A,1,2'],
+    ])('refuses %s and names the columns', async (_, csv) => {
+      const error = await parseCSV(csv).catch(e => e);
+      expect(error).toBeInstanceOf(CsvFormatError);
+      expect(error.message).toContain(`Closest row has: ${csv.split('\n')[0].replaceAll(',', ', ')}.`);
     });
   });
 
